@@ -1,13 +1,6 @@
 ﻿Responsibility,Current problem,Refactor,Exception handling,Regression
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
+Overlap + capacity validation,risk of duplicate contradictory rules in CLI and repository,centralised in CapacityPolicy with single named overlaps() and checkCapacity(),n/a (domain policy),18 tests pass incl. touching-boundary and capacity tests
+Error handling,raw stack traces could reach the user,CLI catches ReservationException and prints one readable ERROR line,no exception is swallowed; CLI exit code 1 on failure,demo transcript shows ERROR lines, no stack traces
+Transaction boundaries,validation and persistence not clearly atomic,reserve/cancel run on one Connection with autoCommit=false; commit on success, rollback on failure,PersistenceException for connection failures; rollback failure suppressed into the original exception,restart test passes
+Cancellation,double stock release risk on repeat cancel,idempotent outcome ALREADY_CANCELLED without state change,ReservationNotFoundException for unknown id; duplicate cancel is not an exception,duplicate-cancel test passes
+Invalid objects,invalid data could silently enter storage,validation in Reservation constructor and service before any repository write,n/a,invalid-objects-cannot-enter-storage test passes

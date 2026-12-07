@@ -1,16 +1,29 @@
 ﻿Requirement or test ID,Given or starting state,Action,Expected result,Actual result,Evidence file,Pass fail or not run,Next action
-,,,,,,,
-,,,,,,,
-,,,,,,,
-,,,,,,,
-,,,,,,,
-,,,,,,,
-,,,,,,,
-,,,,,,,
-,,,,,,,
-,,,,,,,
-,,,,,,,
-,,,,,,,
-,,,,,,,
-,,,,,,,
-,,,,,,,
+R-01,Empty H2 database,"Database.initialize() then CLI inventory","P1=2, T1=3, M1=1 seeded","INVENTORY: M1=1, P1=2, T1=3",evidence/demo/demo-transcript.txt,Pass,None
+R-02,Fresh DB,reserve M1 1 2-6,stored ACTIVE inclusive,"RESERVED id=1 ... startDay=2 endDay=6 status=ACTIVE",evidence/demo/demo-transcript.txt,Pass,None
+R-03,Fresh DB,reserve M1 0 2-6,InvalidQuantityException,"ERROR: Quantity must be a positive integer, was 0 (exit 1)",evidence/demo/demo-transcript.txt,Pass,None
+R-04,Fresh DB,reserve M1 1 6-2,InvalidDateRangeException,reversed range rejected,"src/test/java/com/abhay/reservation/ReservationServiceTest.java + evidence/test-results.md",Pass,None
+R-05,Fresh DB,reserve ZZ 1 2-6,ItemNotFoundException,"ERROR: Unknown item: ZZ (exit 1)",evidence/demo/demo-transcript.txt,Pass,None
+R-06,Fresh DB,CapacityPolicy.overlaps(2,6,6,9),true (touching day 6),unit test passed,evidence/surefire/TEST-com.abhay.reservation.CapacityPolicyTest.xml,Pass,None
+R-07,Fresh DB,"P1 stock 2; two units days 3-5 then third","2 accepted, third refused","third refused: active demand 2 + 1 > stock",evidence/demo/demo-transcript.txt,Pass,None
+R-08,Fresh DB,"M1 days 2-6 active",reserve M1 1 6-9,rejected on day 6,"ERROR: ... on day 6: active demand 1 + requested 1 > stock",evidence/demo/demo-transcript.txt,Pass,None
+R-09,Fresh DB,"M1 days 2-6 active",cancel then re-reserve same range,"CANCELLED then rebook accepted","CANCELLED ... (stock released); RESERVED id=4 ... ACTIVE",evidence/demo/demo-transcript.txt,Pass,None
+R-10,Fresh DB,reserve then cancel,record remains stored CANCELLED,"cancelReleasesStockAndRecordRemainsCancelled verifies CANCELLED record still present",evidence/test-results.md,Pass,None
+R-11,Fresh DB,cancelled reservation,cancel again,ALREADY_CANCELLED no state change,"ALREADY_CANCELLED reservation 1 (no state or inventory change)",evidence/demo/demo-transcript.txt,Pass,None
+R-12,Service running,CLI reserve/cancel/availability,readable outcomes per command,all commands demonstrated,evidence/demo/demo-transcript.txt,Pass,None
+R-13,Fresh DB,reserve P1 10-12,shutdown,reopen same file DB,data survives,reservationSurvivesServiceRestart test passed,evidence/test-results.md,Pass,None
+R-14,Fresh DB,bad inputs (unknown item, qty 0),CLI commands,readable ERROR, exit 1, no stack trace,"ERROR: Unknown item: ZZ (exit 1)",evidence/demo/demo-transcript.txt,Pass,None
+R-15,Fresh or dirty DB,./run-cli.sh reset,inventory re-seeded, reservations removed,"RESET complete ...",evidence/demo/demo-transcript.txt,Pass,None
+R-16,Repository contents,manual review,no secrets or real customer data,none found,"README.md / source tree",Pass,None
+TS-01,Fresh DB,reserve valid M1 2-6,stored ACTIVE,"15/15 ReservationServiceTest passed",evidence/test-results.md,Pass,None
+TS-02,M1 2-6 active,reserve M1 6-9,rejected day 6,"15/15 passed (touching boundary)",evidence/test-results.md,Pass,None
+TS-03,Fresh DB,reserve M1 0 and -3,both rejected,"15/15 passed (quantity)",evidence/test-results.md,Pass,None
+TS-04,Fresh DB,reserve M1 6-2,rejected reversed range,"15/15 passed (date range)",evidence/test-results.md,Pass,None
+TS-05,M1 2-6 active,cancel id,CANCELLED stock released,"15/15 passed (cancel)",evidence/test-results.md,Pass,None
+TS-06,cancelled reservation,cancel again,ALREADY_CANCELLED,"15/15 passed (duplicate cancel)",evidence/test-results.md,Pass,None
+TS-07,Fresh DB,reserve ZZ 1 2-6,ItemNotFoundException,"15/15 passed (unknown item)",evidence/test-results.md,Pass,None
+TS-08,P1 3-5 x2 active,reserve P1 1 3-5,rejected excess capacity,"15/15 passed (quantity-based capacity)",evidence/test-results.md,Pass,None
+TS-09,Fresh DB,reserve M1 2-6,availability day 4 = 0; after cancel = 1,counts ACTIVE only,"15/15 passed (availability)",evidence/test-results.md,Pass,None
+TS-10,Fresh DB,reserve P1 10-12,shutdown and reopen,data survives,"15/15 passed (restart)",evidence/test-results.md,Pass,None
+TS-11,Fresh DB,CapacityPolicy overlap/non-overlap/first-conflict-day,predicate and capacity correct,"3/3 CapacityPolicyTest passed",evidence/surefire/TEST-com.abhay.reservation.CapacityPolicyTest.xml,Pass,None
+ALL,Clean clone,mvn clean test,18 tests pass,"18 passed, 0 failed, 0 errors","evidence/test-results.md + evidence/surefire/",Pass,None

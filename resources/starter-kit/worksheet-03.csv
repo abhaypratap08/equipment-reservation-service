@@ -1,13 +1,11 @@
 ﻿Reservation,Item,Days,Quantity,Concurrent demand,Decision
-,,,,,
-,,,,,
-,,,,,
-,,,,,
-,,,,,
-,,,,,
-,,,,,
-,,,,,
-,,,,,
-,,,,,
-,,,,,
-,,,,,
+R1,M1,2-6,1,none,Accept (stock 1, day 2-6 demand becomes 1)
+R2,M1,6-9,1,day 6 demand 1 + requested 1 > stock 1,Reject on day 6 (touching boundary overlaps)
+R3,P1,3-5,1,none,Accept (stock 2)
+R4,P1,3-5,1,day 3-5 demand 1 + 1 = 2 = stock,Accept (capacity is quantity-based)
+R5,P1,3-5,1,day 3-5 demand 2 + 1 > stock 2,Reject excess overlap (third unit)
+R6,T1,1-4,2,none,Accept (stock 3)
+R7,M1,2-6,1,after R1 cancelled,Accept (stock released once; idempotent cancel)
+R8,M1,6-9,1,after R2 rejected,none (never stored)
+R9,ZZ,1-5,1,unknown item,Reject ItemNotFound
+R10,M1,6-2,1,endDay < startDay,Reject InvalidDateRange

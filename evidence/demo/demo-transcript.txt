@@ -1,0 +1,50 @@
+# Equipment Reservation Service — Demo Transcript
+Generated: Mon Dec  7 01:23:47 PM UTC 2026 UTC
+Command: mvn clean test && java -cp target/classes:<h2-jar> com.abhay.reservation.Main <args>
+Inventory: P1 Projector=2, T1 Tripod=3, M1 Microphone=1 (inclusive day ranges)
+
+## $ java -cp "..." com.abhay.reservation.Main inventory
+INVENTORY
+  id=M1 name=Microphone stock=1
+  id=P1 name=Projector stock=2
+  id=T1 name=Tripod stock=3
+
+## $ java -cp "..." com.abhay.reservation.Main reserve M1 1 2 6
+RESERVED id=1 item=M1 quantity=1 startDay=2 endDay=6 status=ACTIVE
+
+## $ java -cp "..." com.abhay.reservation.Main reserve M1 1 6 9  (expected: rejected on day 6)
+[exit code: 1]
+
+## $ java -cp "..." com.abhay.reservation.Main reserve P1 1 3 5  (x2, stock=2 => both accepted)
+RESERVED id=2 item=P1 quantity=1 startDay=3 endDay=5 status=ACTIVE
+RESERVED id=3 item=P1 quantity=1 startDay=3 endDay=5 status=ACTIVE
+
+## $ java -cp "..." com.abhay.reservation.Main reserve P1 1 3 5  (expected: rejected, excess capacity)
+[exit code: 1]
+
+## $ java -cp "..." com.abhay.reservation.Main cancel 1
+CANCELLED reservation 1 (stock released)
+
+## $ java -cp "..." com.abhay.reservation.Main cancel 1  (expected: ALREADY_CANCELLED)
+ALREADY_CANCELLED reservation 1 (no state or inventory change)
+
+## $ java -cp "..." com.abhay.reservation.Main reserve M1 1 2 6  (expected: accepted, stock released once)
+RESERVED id=4 item=M1 quantity=1 startDay=2 endDay=6 status=ACTIVE
+
+## $ java -cp "..." com.abhay.reservation.Main cancel R999  (expected: unknown reservation)
+[exit code: 1]
+
+## $ java -cp "..." com.abhay.reservation.Main reserve ZZ 1 2 6  (expected: unknown item)
+[exit code: 1]
+
+## $ java -cp "..." com.abhay.reservation.Main reserve M1 0 2 6  (expected: invalid quantity)
+[exit code: 1]
+
+## $ java -cp "..." com.abhay.reservation.Main reset
+RESET complete: inventory re-seeded, all reservations removed
+
+## $ java -cp "..." com.abhay.reservation.Main inventory  (after reset)
+INVENTORY
+  id=M1 name=Microphone stock=1
+  id=P1 name=Projector stock=2
+  id=T1 name=Tripod stock=3

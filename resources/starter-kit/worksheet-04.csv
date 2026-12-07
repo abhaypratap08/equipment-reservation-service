@@ -1,13 +1,16 @@
 ﻿Test ID,Existing reservations,Action,Expected,Actual evidence
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
+T-01,none,reserve M1 1 2-6,stored ACTIVE,id=1 status ACTIVE,evidence/test-results.md + surefire XML
+T-02,M1 2-6 ACTIVE,reserve M1 1 6-9,rejected on day 6,"ERROR: ... on day 6 ...",evidence/test-results.md + demo transcript
+T-03,M1 2-5 ACTIVE,reserve M1 1 6-9,accepted (day 5 end vs day 6 start do not overlap),second reservation stored ACTIVE,evidence/test-results.md
+T-04,none,reserve M1 0 2-6,InvalidQuantityException,thrown before storage,evidence/test-results.md
+T-05,none,reserve M1 -3 2-6,InvalidQuantityException,thrown before storage,evidence/test-results.md
+T-06,none,reserve M1 1 6-2,InvalidDateRangeException,thrown before storage,evidence/test-results.md
+T-07,none,reserve ZZ 1 2-6,ItemNotFoundException,thrown with readable message,evidence/test-results.md + demo transcript
+T-08,P1 3-5 ACTIVE x2,reserve P1 1 3-5,rejected excess capacity,InsufficientStockException naming day 3,evidence/test-results.md + demo transcript
+T-09,P1 2-4 ACTIVE,reserve P1 1 4-5 (stock 2, day 4 demand 2),rejected,capacity checked every day not just first,evidence/test-results.md (overbookMidRangeIsRejectedNotJustFirstDay)
+T-10,M1 2-6 ACTIVE,cancel id,CANCELLED; stock released; record kept,CANCELLED outcome; re-reserve same range accepted,evidence/test-results.md + demo transcript
+T-11,M1 2-6 CANCELLED,cancel same id again,ALREADY_CANCELLED; no double release,second cancel outcome ALREADY_CANCELLED,evidence/test-results.md + demo transcript
+T-12,none,cancel R999,ReservationNotFoundException,thrown with readable message,evidence/test-results.md + demo transcript
+T-13,M1 2-6 ACTIVE,availability M1 1-7,day 4 available = 0,"day=4 available=0",evidence/test-results.md
+T-14,M1 2-6 then cancelled,availability M1 1-7,day 4 available = 1 (cancelled ignored),"day=4 available=1 after cancel",evidence/test-results.md
+T-15,none,reserve P1 1 10-12 then shutdown and reopen same H2 file,data survives restart,reservationSurvivesServiceRestart test passed,evidence/test-results.md

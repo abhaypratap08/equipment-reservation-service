@@ -1,13 +1,11 @@
 ﻿Class or service,Responsibility,Invariant,Dependency,Example
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
+EquipmentItem,Holds equipment id, name and total stock; seed data source,id and name non-blank, stock quantity positive,none,"P1 Projector stock=2"
+Reservation,Holds one reservation: id, itemId, quantity, startDay, endDay, status; inclusive day range,quantity > 0, startDay <= endDay, status ACTIVE or CANCELLED,none,"R1, M1, 1, 2, 6, ACTIVE"
+ReservationStatus,Lifecycle enumeration ACTIVE/CANCELLED; cancelled records are kept for audit,only ACTIVE reservations consume stock,none,ACTIVE
+CapacityPolicy,Single location for overlap predicate and per-day capacity invariant (never duplicated in CLI or repository),overlap iff newStart <= existingEnd && newEnd >= existingStock; demand + qty <= stock per day,none,"overlaps(2,6,6,9) = true"
+ReservationRequest,Client reserve input carried from CLI to service,itemId non-blank,none,n/a
+ReservationService,Reserve/cancel/availability use cases; validation before persist; one transaction per operation,all business rules enforced before any write,CapacityPolicy, repository interfaces,"reserve M1 1 2-6 accepted; reserve M1 1 6-9 rejected on day 6"
+JdbcReservationRepository,H2 persistence of reservations; cancelled rows never deleted,rows map to Reservation domain fields,Database (H2),saved reservation reloadable after restart
+JdbcEquipmentRepository,H2 persistence of equipment items,rows map to EquipmentItem domain fields,Database (H2),P1/T1/M1 seeded on startup
+ReservationCli,I/O adapter only: parses args, calls service, prints readable results or errors,no rule logic inside the CLI,ReservationService,"ERROR: Unknown item: ZZ (exit 1, no stack trace)"
+Database,Embedded H2 file-based DB; schema creation, seeding, reset, shutdown,schema versioned with code,JDBC driver,"jdbc:h2:file:./data/reservationdb"

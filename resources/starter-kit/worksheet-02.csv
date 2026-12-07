@@ -1,13 +1,9 @@
 ﻿Model or method,Inputs,Validation,Repository action,Failure
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
+Reservation constructor,id, itemId, quantity, startDay, endDay, status,quantity must be positive; startDay must be <= endDay; ids and status non-blank,n/a (rejected at construction),IllegalArgumentException — object never created, never stored
+ReservationService.reserve,ReservationRequest (itemId, quantity, startDay, endDay),item exists; quantity > 0; startDay <= endDay; capacity check per day,save ACTIVE reservation within one transaction,ItemNotFound / InvalidQuantity / InvalidDateRange / InsufficientStock (names first conflict day) / PersistenceException
+ReservationService.cancel,reservationId,reservation must exist,update status to CANCELLED within one transaction,ReservationNotFoundException; already cancelled returns ALREADY_CANCELLED without changes
+ReservationService.availability,itemId, startDay, endDay,item exists; startDay <= endDay,read ACTIVE rows only,ItemNotFound / InvalidDateRange / PersistenceException
+CapacityPolicy.overlaps,newStart, newEnd, existingStart, existingEnd,pure predicate: newStart <= existingEnd && newEnd >= existingStart,n/a,n/a (returns boolean)
+CapacityPolicy.checkCapacity,item, active reservations, requestedQuantity, startDay, endDay,demand + requestedQuantity <= stock for every day in range,n/a,InsufficientStock with firstConflictDay (e.g. day 6 for M1 2-6 then 6-9)
+Database.initialize,none,n/a,create tables if not exists; seed P1/T1/M1 if empty,PersistenceException
+Database.reset,none,n/a,DELETE FROM reservations; re-seed inventory,PersistenceException

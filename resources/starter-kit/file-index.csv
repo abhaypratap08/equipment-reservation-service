@@ -1,11 +1,34 @@
 ﻿File or URL,Purpose,Open or run steps,Version,Access checked
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
-,,,,
+README.md,Project overview, build/test/run/reset commands,Open in text editor or `cat README.md`,1.0.0,Yes
+RELEASE-NOTES.md,Release notes and known limitations,Open in text editor,1.0.0,Yes
+docs/domain-model.md,Entities, invariants, overlap predicate, capacity invariant,Open in text editor,1.0.0,Yes
+docs/use-cases.md,UC-01 reserve, UC-02 cancel, UC-03 availability,Open in text editor,1.0.0,Yes
+docs/architecture-decisions.md,ADR-001..ADR-006 including concurrency limits,Open in text editor,1.0.0,Yes
+docs/requirements-traceability.md,R-01..R-16 status mapping,Open in text editor,1.0.0,Yes
+docs/daywise-plan.md,Per-checkpoint scope and commit procedure,Open in text editor,1.0.0,Yes
+pom.xml,Maven build (Java 17, JUnit 5.11.4, H2 2.3.232),`mvn --version` then `mvn clean test`,1.0.0,Yes
+run-cli.sh,Convenience launcher for the CLI,`./run-cli.sh <command> [args]`,1.0.0,Yes
+src/main/java/com/abhay/reservation/Main.java,CLI entry point,compiled by `mvn compile`,1.0.0,Yes
+src/main/java/com/abhay/reservation/cli/ReservationCli.java,Command parser and output (I/O only),compiled by `mvn compile`,1.0.0,Yes
+src/main/java/com/abhay/reservation/service/ReservationService.java,reserve/cancel/availability orchestration,compiled by `mvn compile`,1.0.0,Yes
+src/main/java/com/abhay/reservation/service/CapacityPolicy.java,Single overlap + capacity rule location,compiled by `mvn compile`,1.0.0,Yes
+src/main/java/com/abhay/reservation/service/exceptions/*,Domain exceptions (none swallowed),compiled by `mvn compile`,1.0.0,Yes
+src/main/java/com/abhay/reservation/repository/*,Repository interfaces,compiled by `mvn compile`,1.0.0,Yes
+src/main/java/com/abhay/reservation/jdbc/Database.java,H2 schema, seed, reset, shutdown,compiled by `mvn compile`,1.0.0,Yes
+src/main/java/com/abhay/reservation/jdbc/Jdbc*.java,JDBC repository adapters,compiled by `mvn compile`,1.0.0,Yes
+src/main/java/com/abhay/reservation/domain/*,EquipmentItem, Reservation, ReservationStatus, ReservationRequest,compiled by `mvn compile`,1.0.0,Yes
+src/test/java/com/abhay/reservation/ReservationServiceTest.java,15 boundary/workflow tests,`mvn test`,1.0.0,Yes
+src/test/java/com/abhay/reservation/CapacityPolicyTest.java,3 overlap/capacity unit tests,`mvn test`,1.0.0,Yes
+evidence/test-results.md,Test summary (18 passed, 0 failed),Open in text editor,1.0.0,Yes
+evidence/surefire/TEST-*.xml,Surefire reports,Open in text editor or CI,1.0.0,Yes
+evidence/demo/demo-transcript.txt,Successful reserve and rejected overbooking demo,Open in text editor,1.0.0,Yes
+resources/starter-kit/evidence-log.csv,Requirement/test evidence log,Open as CSV,1.0.0,Yes
+resources/starter-kit/file-index.csv,This file index,Open as CSV,1.0.0,Yes
+resources/starter-kit/worksheet-01.csv,Checkpoint 01 classes/services,Open as CSV,1.0.0,Yes
+resources/starter-kit/worksheet-02.csv,Checkpoint 02 models/methods,Open as CSV,1.0.0,Yes
+resources/starter-kit/worksheet-03.csv,Checkpoint 03 reservation scenarios,Open as CSV,1.0.0,Yes
+resources/starter-kit/worksheet-04.csv,Checkpoint 04 test boundaries,Open as CSV,1.0.0,Yes
+resources/starter-kit/worksheet-05.csv,Checkpoint 05 refactor/reliability,Open as CSV,1.0.0,Yes
+resources/starter-kit/worksheet-06.csv,Checkpoint 06 reviewer workflow,Open as CSV,1.0.0,Yes
+resources/starter-kit/items.csv,Fixed inventory P1/T1/M1,Open as CSV,1.0.0,Yes
+resources/starter-kit/starter-brief.txt,Project brief summary,Open in text editor,1.0.0,Yes

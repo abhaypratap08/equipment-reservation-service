@@ -1,13 +1,10 @@
 ﻿Reviewer action,Command,Expected result,Reset instruction
-,,,
-,,,
-,,,
-,,,
-,,,
-,,,
-,,,
-,,,
-,,,
-,,,
-,,,
-,,,
+Build and run tests,mvn clean test,18 tests pass, 0 failures,none (each run uses fresh in-test DBs)
+Show inventory,./run-cli.sh inventory,P1=2 Projector, T1=3 Tripod, M1=1 Microphone,run ./run-cli.sh reset first if DB is dirty
+Successful reserve,./run-cli.sh reserve M1 1 2 6,RESERVED id=... status=ACTIVE,run ./run-cli.sh reset before repeating
+Rejected overbooking,./run-cli.sh reserve M1 1 6 9,ERROR: ... on day 6 ..., exit code 1,run ./run-cli.sh reset before repeating
+Capacity accept (2 units),./run-cli.sh reserve P1 1 3-5 (twice),both accepted,run ./run-cli.sh reset before repeating
+Capacity reject (3rd unit),./run-cli.sh reserve P1 1 3-5 (third time),ERROR: active demand 2 + 1 > stock,run ./run-cli.sh reset before repeating
+Cancel then rebook,./run-cli.sh cancel <id> then ./run-cli.sh reserve M1 1 2 6,CANCELLED then rebook accepted,run ./run-cli.sh reset before repeating
+Duplicate cancel,./run-cli.sh cancel <id> twice,second result ALREADY_CANCELLED,run ./run-cli.sh reset before repeating
+Full reproducibility,./run-cli.sh reset then replay demo transcript commands,identical outcomes to evidence/demo/demo-transcript.txt,./run-cli.sh reset restores clean seeded state
