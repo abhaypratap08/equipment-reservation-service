@@ -2,69 +2,58 @@
 
 ## UC-01: Reserve equipment
 
-**Actor:** User or client application.
+**Actor:** User through the CLI.
 
-**Inputs:** item ID, quantity, start day, end day.
+**Inputs:** `itemId`, `quantity`, `startDay`, `endDay`.
 
-**Preconditions:** The request is received by the reservation service.
+**Preconditions:** The local service and repository are available.
 
 **Success flow:**
-1. Confirm that the item exists.
-2. Validate quantity is greater than zero.
-3. Validate `startDay <= endDay`.
-4. For every day in the inclusive requested range, sum quantities from active reservations for the same item that cover that day.
-5. Reject if existing demand plus requested quantity exceeds stock on any day.
-6. Persist a new `ACTIVE` reservation and return its identifier and details.
+1. Find the item; reject an unknown ID.
+2. Require `quantity > 0`.
+3. Require `startDay <= endDay`.
+4. For each day `d` from `startDay` through `endDay`, inclusive, sum quantities of `ACTIVE` reservations for the same item that cover `d`.
+5. Reject if existing demand plus requested quantity exceeds item stock on any day. Report the first conflicting day and the quantity/capacity context.
+6. Persist a new `ACTIVE` reservation atomically and return its ID and details.
 
-**Failure outcomes:**
-- Unknown item: `ITEM_NOT_FOUND`.
-- Quantity less than or equal to zero: `INVALID_QUANTITY`.
-- End day earlier than start day: `INVALID_DATE_RANGE`.
-- Capacity exceeded: `INSUFFICIENT_STOCK`, including the conflicting day and available/required quantity where practical.
-- Persistence failure: `PERSISTENCE_ERROR`; do not report success.
+**Failure outcomes:** `ITEM_NOT_FOUND`, `INVALID_QUANTITY`, `INVALID_DATE_RANGE`, `INSUFFICIENT_STOCK`, `PERSISTENCE_ERROR`. A persistence failure must not be reported as success.
 
 ## UC-02: Cancel reservation
 
-**Actor:** User or client application.
+**Actor:** User through the CLI.
 
 **Input:** reservation ID.
 
-**Preconditions:** The request is received by the service.
-
 **Success flow:**
 1. Find the reservation.
-2. Confirm that its status is `ACTIVE`.
-3. Change status to `CANCELLED` and persist the change.
-4. Return confirmation. The cancelled reservation no longer consumes stock.
+2. Require status `ACTIVE`.
+3. Update status to `CANCELLED` and persist it.
+4. Confirm cancellation. Availability calculations immediately stop counting the cancelled record.
 
-**Failure outcomes:**
-- Unknown reservation: `RESERVATION_NOT_FOUND`.
-- Already cancelled reservation: `RESERVATION_ALREADY_CANCELLED`.
-- Persistence failure: `PERSISTENCE_ERROR`.
+**Repeated request:** If the reservation is already `CANCELLED`, return an already-cancelled result without changing state or inventory again. This makes cancellation idempotent.
+
+**Failure outcomes:** `RESERVATION_NOT_FOUND`, `PERSISTENCE_ERROR`.
 
 ## UC-03: Check availability
 
-**Actor:** User or client application.
+**Actor:** User through the CLI.
 
 **Inputs:** item ID, start day, end day.
 
-**Preconditions:** The request is received by the service.
-
 **Success flow:**
-1. Confirm that the item exists.
-2. Validate `startDay <= endDay`.
-3. For each requested day, calculate stock minus the sum of quantities in active reservations covering that day.
-4. Return available quantity for every day in the requested range.
+1. Find the item.
+2. Require `startDay <= endDay`.
+3. For every requested day, calculate `stock - sum(active reservation quantities covering that day)`.
+4. Return available quantity per day.
 
-**Failure outcomes:**
-- Unknown item: `ITEM_NOT_FOUND`.
-- End day earlier than start day: `INVALID_DATE_RANGE`.
-- Persistence failure: `PERSISTENCE_ERROR`.
+**Failure outcomes:** `ITEM_NOT_FOUND`, `INVALID_DATE_RANGE`, `PERSISTENCE_ERROR`.
 
-## Acceptance scenarios from the brief
+## Required worked scenarios
 
-1. A microphone reservation for days 2–6 causes a second one-unit request for days 6–9 to be rejected on day 6.
-2. Two separate one-unit projector reservations may coexist over the same dates because projector stock is two.
-3. A reservation with quantity zero or a negative quantity is rejected.
-4. A reservation whose end day is before its start day is rejected.
-5. Cancelling an active reservation immediately releases its quantity for availability and future reservations.
+1. **Partial overlap:** reserve one M1 microphone for days 2–6, then request one for days 6–9. Refuse the second request on day 6.
+2. **Capacity is quantity-based:** two one-unit P1 projector reservations may coexist on the same dates; a third unit must be refused.
+3. **Invalid quantity:** zero and negative quantities are refused.
+4. **Invalid range:** end day earlier than start day is refused.
+5. **Cancellation:** cancelling an active reservation releases its quantity; the record remains `CANCELLED`.
+6. **Duplicate cancellation:** a second cancellation returns `RESERVATION_ALREADY_CANCELLED`.
+7. **Unknown item/reservation:** return a readable not-found outcome.

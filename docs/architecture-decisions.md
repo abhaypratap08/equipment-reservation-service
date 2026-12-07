@@ -4,26 +4,34 @@
 
 **Decision:** Use plain Java with Maven, JDBC and embedded H2. Keep the domain and reservation rules independent of database and interface code.
 
-**Reason:** The project brief explicitly permits plain Java with embedded H2 or SQLite and does not require public hosting or an application server. This keeps the core inventory rules easy to inspect and test.
+**Reason:** The official brief explicitly permits plain Java with embedded H2 or SQLite and does not require public hosting or an application server. A local CLI is sufficient and keeps the core rules inspectable.
 
 ## ADR-002: Preserve cancellation history
 
-**Decision:** Mark reservations `CANCELLED` instead of deleting them.
+**Decision:** Mark reservations `CANCELLED`; do not delete records. All stock calculations must filter to `ACTIVE` reservations only.
 
-**Reason:** This retains an audit trail. All stock calculations must filter to `ACTIVE` reservations only.
+**Reason:** This retains an audit trail and ensures cancellation releases stock without erasing history.
 
 ## ADR-003: Use inclusive integer day ranges
 
-**Decision:** Represent the brief's `start_day` and `end_day` as integers and treat both endpoints as included.
+**Decision:** Represent `start_day` and `end_day` as integers and include both endpoints.
 
-**Reason:** This matches the supplied specification and makes the required day-by-day capacity rule explicit.
+**Reason:** This matches the brief and avoids introducing calendar/time-zone complexity not requested by the project.
 
-## ADR-004: Enforce capacity in one service operation
+## ADR-004: Centralize overlap and capacity validation
 
-**Decision:** Centralize overlap detection and capacity validation in the reservation domain/service layer.
+**Decision:** Put the overlap predicate in one named method and per-day capacity enforcement in one domain/service policy. Do not duplicate it in CLI or repository code.
 
-**Reason:** The brief explicitly warns against duplicating overlap logic. Persistence and interface layers must not implement their own variants.
+**Reason:** All entry points must enforce identical rules. The predicate is `newStart <= existingEnd && newEnd >= existingStart`.
 
-## Known limitation to address
+## ADR-005: Define duplicate cancellation explicitly
 
-The initial target is a single local process. A later reliability pass must ensure reservation validation and insertion are performed atomically within one database transaction. Multi-process or distributed deployment would require stronger coordination and is not part of the supplied brief.
+**Decision:** A second cancellation returns `RESERVATION_ALREADY_CANCELLED`; it does not mutate state again.
+
+**Reason:** The detailed cancel use case defines an already-cancelled failure. This is an explicit domain outcome rather than silent repeated success. Revisit only if the mentor directs idempotent success.
+
+## ADR-006: Keep initial deployment single-process
+
+**Decision:** The first version is a local single-process application using H2. Reservation validation and insertion must be executed atomically in one transaction.
+
+**Reason:** This satisfies the local project scope. Multiple JVMs or distributed deployments would need stronger coordination/locking and are outside the initial deliverable.

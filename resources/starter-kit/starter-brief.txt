@@ -1,0 +1,1 @@
+Items:P1 Projector qty2;T1 Tripod qty3;M1 Microphone qty1. Reservation:id,item_id,quantity,start_day,end_day,status. Inclusive day ranges. Reject nonpositive quantity,end<start,and overlapping demand above stock. Required:reserve,cancel,availability. No enterprise infrastructure/public hosting.
